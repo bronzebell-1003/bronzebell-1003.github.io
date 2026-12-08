@@ -1,0 +1,5 @@
+const names={kit:'전자키트',ic:'반도체',project:'전자공작',rf:'무선·계측',repair:'수리 기록',life:'일상·잡학'};
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function safePath(p){return typeof p==='string'&&/^assets\/[A-Za-z0-9_.%/-]+$/.test(p)&&!p.split('/').some(x=>x==='..'||x==='.')&&!/%(?:2e|2f|5c)/i.test(p)}
+function validate(data){if(!Array.isArray(data))throw Error('게시글 목록 형식 오류');const ids=new Set();for(const r of data){if(!r||typeof r.id!=='string'||ids.has(r.id)||!Object.hasOwn(names,r.category)||!['title','summary','body','date'].every(k=>typeof r[k]==='string')||!Array.isArray(r.tags)||!r.tags.every(t=>typeof t==='string')||!Array.isArray(r.attachments)||!r.attachments.every(a=>a&&typeof a.label==='string'&&safePath(a.path)))throw Error('게시글 형식 오류');ids.add(r.id)}return data.sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id))}
+async function loadPosts(){const r=await fetch('posts.json',{cache:'no-store'});if(!r.ok)throw Error('posts.json 불러오기 실패');return validate(await r.json())}
